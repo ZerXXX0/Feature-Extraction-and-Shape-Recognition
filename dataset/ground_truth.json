@@ -1,0 +1,37 @@
+{
+  "test1_dasar.png": {
+    "lingkaran": 1,
+    "segitiga": 3,
+    "kotak": 2,
+    "bintang": 1,
+    "segilima": 0
+  },
+  "test2_rotasi_skala.png": {
+    "lingkaran": 2,
+    "segitiga": 2,
+    "kotak": 3,
+    "bintang": 1,
+    "segilima": 2
+  },
+  "test3_kombinasi.bmp": {
+    "lingkaran": 2,
+    "segitiga": 2,
+    "kotak": 2,
+    "bintang": 2,
+    "segilima": 2
+  },
+  "test4_kompresi_jpg.jpg": {
+    "lingkaran": 3,
+    "segitiga": 2,
+    "kotak": 2,
+    "bintang": 2,
+    "segilima": 1
+  },
+  "test5_segilima_bintang.png": {
+    "lingkaran": 1,
+    "segitiga": 1,
+    "kotak": 1,
+    "bintang": 3,
+    "segilima": 3
+  }
+}
