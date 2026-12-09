@@ -84,11 +84,6 @@ def count_significant_defects(contour: np.ndarray, min_depth_ratio: float = 0.08
     if hull_indices is None or len(hull_indices) < 3:
         return 0
 
-    # Pastikan indeks hull monoton tanpa duplikat agar convexityDefects tidak error
-    hull_indices = np.sort(np.unique(hull_indices.flatten()))[::-1].reshape(-1, 1)
-    if len(hull_indices) < 3:
-        return 0
-
     try:
         defects = cv2.convexityDefects(contour, hull_indices)
     except cv2.error:
@@ -97,6 +92,8 @@ def count_significant_defects(contour: np.ndarray, min_depth_ratio: float = 0.08
     if defects is None:
         return 0
 
+    defects = defects.reshape(-1, 4)
+
     _, _, w, h = cv2.boundingRect(contour)
     diag = float(np.hypot(w, h))
     if diag <= 0:
@@ -104,7 +101,7 @@ def count_significant_defects(contour: np.ndarray, min_depth_ratio: float = 0.08
 
     significant = 0
     for i in range(defects.shape[0]):
-        depth = defects[i, 0, 3] / 256.0  # OpenCV menyimpan depth dalam fixed-point 1/256 px
+        depth = defects[i, 3] / 256.0  # OpenCV menyimpan depth dalam fixed-point 1/256 px
         if (depth / diag) >= min_depth_ratio:
             significant += 1
     return significant
