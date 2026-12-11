@@ -51,3 +51,11 @@ Menguji hasil deteksi terhadap kunci jawaban:
 ```bash
 python uji.py
 ```
+
+## Aplikasi Presentasi (Streamlit)
+
+Menampilkan tiap langkah (citra asli, citra biner, hasil deteksi, tabel fitur) untuk gambar dataset atau gambar unggahan:
+
+```bash
+streamlit run app.py
+```
