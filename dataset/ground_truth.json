@@ -1,37 +1,269 @@
 {
-  "test1_dasar.png": {
-    "lingkaran": 1,
-    "segitiga": 3,
-    "kotak": 2,
-    "bintang": 1,
-    "segilima": 0
-  },
-  "test2_rotasi_skala.png": {
-    "lingkaran": 2,
-    "segitiga": 2,
-    "kotak": 3,
-    "bintang": 1,
-    "segilima": 2
-  },
-  "test3_kombinasi.bmp": {
-    "lingkaran": 2,
-    "segitiga": 2,
-    "kotak": 2,
-    "bintang": 2,
-    "segilima": 2
-  },
-  "test4_kompresi_jpg.jpg": {
-    "lingkaran": 3,
-    "segitiga": 2,
-    "kotak": 2,
-    "bintang": 2,
-    "segilima": 1
-  },
-  "test5_segilima_bintang.png": {
-    "lingkaran": 1,
-    "segitiga": 1,
-    "kotak": 1,
-    "bintang": 3,
-    "segilima": 3
-  }
+  "test1_dasar.png": [
+    {
+      "bentuk": "lingkaran",
+      "x": 150,
+      "y": 165
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 450,
+      "y": 175
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 786,
+      "y": 188
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 152,
+      "y": 467
+    },
+    {
+      "bentuk": "kotak",
+      "x": 410,
+      "y": 460
+    },
+    {
+      "bentuk": "kotak",
+      "x": 640,
+      "y": 460
+    },
+    {
+      "bentuk": "bintang",
+      "x": 875,
+      "y": 460
+    }
+  ],
+  "test2_rotasi_skala.png": [
+    {
+      "bentuk": "lingkaran",
+      "x": 120,
+      "y": 130
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 830,
+      "y": 520
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 330,
+      "y": 140
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 615,
+      "y": 152
+    },
+    {
+      "bentuk": "kotak",
+      "x": 850,
+      "y": 145
+    },
+    {
+      "bentuk": "kotak",
+      "x": 155,
+      "y": 390
+    },
+    {
+      "bentuk": "kotak",
+      "x": 415,
+      "y": 390
+    },
+    {
+      "bentuk": "segilima",
+      "x": 650,
+      "y": 385
+    },
+    {
+      "bentuk": "segilima",
+      "x": 165,
+      "y": 565
+    },
+    {
+      "bentuk": "bintang",
+      "x": 480,
+      "y": 560
+    }
+  ],
+  "test3_kombinasi.bmp": [
+    {
+      "bentuk": "lingkaran",
+      "x": 125,
+      "y": 140
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 520,
+      "y": 480
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 330,
+      "y": 145
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 721,
+      "y": 499
+    },
+    {
+      "bentuk": "kotak",
+      "x": 540,
+      "y": 145
+    },
+    {
+      "bentuk": "kotak",
+      "x": 150,
+      "y": 480
+    },
+    {
+      "bentuk": "bintang",
+      "x": 750,
+      "y": 150
+    },
+    {
+      "bentuk": "bintang",
+      "x": 335,
+      "y": 480
+    },
+    {
+      "bentuk": "segilima",
+      "x": 900,
+      "y": 155
+    },
+    {
+      "bentuk": "segilima",
+      "x": 900,
+      "y": 480
+    }
+  ],
+  "test4_kompresi_jpg.jpg": [
+    {
+      "bentuk": "lingkaran",
+      "x": 130,
+      "y": 135
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 510,
+      "y": 135
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 870,
+      "y": 495
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 320,
+      "y": 145
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 699,
+      "y": 156
+    },
+    {
+      "bentuk": "kotak",
+      "x": 880,
+      "y": 145
+    },
+    {
+      "bentuk": "kotak",
+      "x": 145,
+      "y": 485
+    },
+    {
+      "bentuk": "bintang",
+      "x": 360,
+      "y": 485
+    },
+    {
+      "bentuk": "bintang",
+      "x": 545,
+      "y": 485
+    },
+    {
+      "bentuk": "segilima",
+      "x": 710,
+      "y": 485
+    }
+  ],
+  "test5_segilima_bintang.png": [
+    {
+      "bentuk": "segilima",
+      "x": 145,
+      "y": 150
+    },
+    {
+      "bentuk": "segilima",
+      "x": 375,
+      "y": 150
+    },
+    {
+      "bentuk": "segilima",
+      "x": 605,
+      "y": 150
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 845,
+      "y": 150
+    },
+    {
+      "bentuk": "bintang",
+      "x": 150,
+      "y": 470
+    },
+    {
+      "bentuk": "bintang",
+      "x": 375,
+      "y": 470
+    },
+    {
+      "bentuk": "bintang",
+      "x": 595,
+      "y": 470
+    },
+    {
+      "bentuk": "kotak",
+      "x": 785,
+      "y": 470
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 920,
+      "y": 480
+    }
+  ],
+  "test6_edge_cases.png": [
+    {
+      "bentuk": "segitiga",
+      "x": 130,
+      "y": 200
+    },
+    {
+      "bentuk": "kotak",
+      "x": 340,
+      "y": 200
+    },
+    {
+      "bentuk": "lingkaran",
+      "x": 530,
+      "y": 200
+    },
+    {
+      "bentuk": "segitiga",
+      "x": 645,
+      "y": 200
+    },
+    {
+      "bentuk": "bintang",
+      "x": 765,
+      "y": 200
+    }
+  ]
 }
