@@ -12,7 +12,7 @@ Program untuk mendeteksi, mengklasifikasikan, dan menghitung bentuk geometri 2D 
 | `visualisasi.py` | 4. Overlay label | `gambar_label` |
 | `main.py` | Program utama | `deteksi_bentuk`, `hitung_jumlah`, `format_hasil` |
 | `buat_dataset.py` | Membuat dataset uji | `gambar_1_dasar` … `gambar_6_kasus_sulit`, `simpan_dataset` |
-| `uji.py` | Pengujian terhadap kunci jawaban | `bandingkan` |
+| `uji.py` | Pengujian terhadap kunci jawaban | `cari_objek_di_titik`, `periksa_gambar` |
 
 ## Instalasi
 
