@@ -6,6 +6,7 @@ import numpy as np
 LUAS_MINIMUM = 500
 LUAS_LUBANG_MINIMUM = 100
 EPSILON_SUDUT = 0.02
+NAMA_KANAL = ["hue", "saturasi", "kecerahan"]
 
 
 def cari_kontur(biner):
@@ -36,10 +37,41 @@ def buat_masker(ukuran, kontur, lubang):
     return masker
 
 
-def hitung_warna(citra, masker):
+def hitung_eksentrisitas(kontur):
+    (_, _), (sumbu_1, sumbu_2), _ = cv2.fitEllipse(kontur)
+    sumbu_panjang = max(sumbu_1, sumbu_2)
+    sumbu_pendek = min(sumbu_1, sumbu_2)
+    return math.sqrt(1 - (sumbu_pendek / sumbu_panjang) ** 2)
+
+
+def hitung_momen_hu(kontur):
+    momen_hu = cv2.HuMoments(cv2.moments(kontur)).flatten()
+    hasil = []
+    for nilai in momen_hu:
+        if nilai == 0:
+            hasil.append(0.0)
+        else:
+            hasil.append(-math.copysign(1, nilai) * math.log10(abs(nilai)))
+    return hasil
+
+
+def hitung_momen_warna(citra, masker):
     hsv = cv2.cvtColor(citra, cv2.COLOR_BGR2HSV)
-    hue, saturasi, kecerahan, _ = cv2.mean(hsv, mask=masker)
-    return hue, saturasi, kecerahan
+    piksel_objek = hsv[masker > 0].astype(np.float64)
+
+    momen = {}
+    for nomor_kanal, nama in enumerate(NAMA_KANAL):
+        nilai = piksel_objek[:, nomor_kanal]
+        rata_rata = nilai.mean()
+        simpangan = nilai.std()
+        if simpangan > 0:
+            kemiringan = (((nilai - rata_rata) / simpangan) ** 3).mean()
+        else:
+            kemiringan = 0.0
+        momen[nama + "_rata"] = rata_rata
+        momen[nama + "_simpangan"] = simpangan
+        momen[nama + "_kemiringan"] = kemiringan
+    return momen
 
 
 def hitung_fitur(citra, kontur, lubang):
@@ -58,10 +90,12 @@ def hitung_fitur(citra, kontur, lubang):
     selubung = cv2.convexHull(kontur)
     soliditas = luas / cv2.contourArea(selubung)
 
-    masker = buat_masker(citra.shape[:2], kontur, lubang)
-    hue, saturasi, kecerahan = hitung_warna(citra, masker)
+    eksentrisitas = hitung_eksentrisitas(kontur)
 
-    return {
+    jumlah_lubang = len(lubang)
+    bilangan_euler = 1 - jumlah_lubang
+
+    fitur = {
         "luas": luas,
         "keliling": keliling,
         "jumlah_sudut": jumlah_sudut,
@@ -69,8 +103,14 @@ def hitung_fitur(citra, kontur, lubang):
         "extent": extent,
         "kebulatan": kebulatan,
         "soliditas": soliditas,
-        "jumlah_lubang": len(lubang),
-        "hue": hue,
-        "saturasi": saturasi,
-        "kecerahan": kecerahan,
+        "eksentrisitas": eksentrisitas,
+        "jumlah_lubang": jumlah_lubang,
+        "bilangan_euler": bilangan_euler,
     }
+
+    for nomor, nilai in enumerate(hitung_momen_hu(kontur), start=1):
+        fitur[f"hu_{nomor}"] = nilai
+
+    masker = buat_masker(citra.shape[:2], kontur, lubang)
+    fitur.update(hitung_momen_warna(citra, masker))
+    return fitur

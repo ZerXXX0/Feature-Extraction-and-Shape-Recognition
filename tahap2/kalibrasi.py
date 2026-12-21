@@ -4,8 +4,14 @@ from main import daftar_file_citra, deteksi_objek
 
 FOLDER_KALIBRASI = os.path.join("dataset", "kalibrasi")
 
-FITUR_DICATAT = ["jumlah_sudut", "rasio_aspek", "extent", "kebulatan", "soliditas",
-                 "jumlah_lubang", "hue", "saturasi", "kecerahan"]
+FITUR_DICATAT = [
+    "jumlah_sudut", "rasio_aspek", "extent", "kebulatan", "soliditas", "eksentrisitas",
+    "jumlah_lubang", "bilangan_euler",
+    "hu_1", "hu_2", "hu_3", "hu_4", "hu_5", "hu_6", "hu_7",
+    "hue_rata", "hue_simpangan", "hue_kemiringan",
+    "saturasi_rata", "saturasi_simpangan", "saturasi_kemiringan",
+    "kecerahan_rata", "kecerahan_simpangan", "kecerahan_kemiringan",
+]
 
 
 def ambil_objek_terbesar(daftar_objek):
@@ -28,16 +34,18 @@ def kumpulkan_fitur_kelas(folder_kelas):
     return daftar_fitur
 
 
-def cetak_sampel(daftar_fitur):
-    print(f"  {'file':<22}" + "".join(f"{nama[:9]:>10}" for nama in FITUR_DICATAT))
-    for nama_file, fitur in daftar_fitur:
-        print(f"  {nama_file[:22]:<22}" + "".join(f"{fitur[nama]:>10.2f}" for nama in FITUR_DICATAT))
+def cetak_profil(daftar_fitur):
+    judul = f"  {'fitur':<22}"
+    for nama_file, _ in daftar_fitur:
+        judul += f"{nama_file[:12]:>13}"
+    print(judul + f"{'min':>10}{'maks':>10}{'rata-rata':>11}")
 
-
-def cetak_rentang(daftar_fitur):
     for nama in FITUR_DICATAT:
         nilai = [fitur[nama] for _, fitur in daftar_fitur]
-        print(f"  {nama:<14} min={min(nilai):>8.2f}  maks={max(nilai):>8.2f}")
+        baris = f"  {nama:<22}"
+        for angka in nilai:
+            baris += f"{angka:>13.2f}"
+        print(baris + f"{min(nilai):>10.2f}{max(nilai):>10.2f}{sum(nilai) / len(nilai):>11.2f}")
 
 
 def main():
@@ -48,11 +56,8 @@ def main():
 
         print(f"=== {nama_kelas} ===")
         daftar_fitur = kumpulkan_fitur_kelas(folder_kelas)
-        if not daftar_fitur:
-            continue
-        cetak_sampel(daftar_fitur)
-        print("  rentang:")
-        cetak_rentang(daftar_fitur)
+        if daftar_fitur:
+            cetak_profil(daftar_fitur)
         print()
 
 

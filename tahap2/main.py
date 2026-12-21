@@ -65,12 +65,13 @@ def format_hasil(jumlah):
 
 def cetak_fitur(daftar_objek):
     print(f"  {'no':>2}  {'kelas':<14} {'luas':>7} {'sudut':>5} {'rasio':>5} {'extent':>6} {'bulat':>5} "
-          f"{'solid':>5} {'lubang':>6} {'hue':>5} {'sat':>5} {'val':>5}")
+          f"{'solid':>5} {'eksen':>5} {'lubang':>6} {'hu_1':>5} {'hue':>5} {'sat':>5} {'val':>5}")
     for nomor, objek in enumerate(daftar_objek, start=1):
         f = objek["fitur"]
         print(f"  {nomor:>2}  {objek['kelas']:<14} {f['luas']:>7.0f} {f['jumlah_sudut']:>5} {f['rasio_aspek']:>5.2f} "
-              f"{f['extent']:>6.2f} {f['kebulatan']:>5.2f} {f['soliditas']:>5.2f} {f['jumlah_lubang']:>6} "
-              f"{f['hue']:>5.0f} {f['saturasi']:>5.0f} {f['kecerahan']:>5.0f}")
+              f"{f['extent']:>6.2f} {f['kebulatan']:>5.2f} {f['soliditas']:>5.2f} {f['eksentrisitas']:>5.2f} "
+              f"{f['jumlah_lubang']:>6} {f['hu_1']:>5.2f} {f['hue_rata']:>5.0f} {f['saturasi_rata']:>5.0f} "
+              f"{f['kecerahan_rata']:>5.0f}")
 
 
 def daftar_file_citra(path):

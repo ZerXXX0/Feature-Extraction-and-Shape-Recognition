@@ -8,12 +8,21 @@ Program untuk mendeteksi, mengklasifikasikan, dan menghitung objek nyata dari fo
 |---|---|---|
 | `pra_proses.py` | 1. Pra-pemrosesan & segmentasi | `baca_citra`, `perkecil_citra`, `haluskan`, `perkirakan_latar`, `hapus_latar`, `ubah_ke_biner` |
 | `morfologi.py` | 2. Operasi morfologi biner | `opening`, `closing` |
-| `fitur.py` | 3. Ekstraksi fitur | `cari_kontur`, `cari_lubang`, `hitung_fitur` |
+| `fitur.py` | 3. Ekstraksi fitur | `cari_kontur`, `cari_lubang`, `hitung_eksentrisitas`, `hitung_momen_hu`, `hitung_momen_warna`, `hitung_fitur` |
 | `klasifikasi.py` | 4. Klasifikasi | `tentukan_objek` |
 | `visualisasi.py` | Label hasil & gambar tiap tahap | `gambar_label`, `simpan_tahapan` |
 | `main.py` | Program utama | `proses_citra`, `deteksi_objek`, `hitung_jumlah`, `format_hasil` |
 | `kalibrasi.py` | Profil fitur tiap kelas | `kumpulkan_fitur_kelas`, `cetak_rentang` |
 | `uji.py` | Pengujian terhadap kunci jawaban | `periksa_gambar` |
+
+## Fitur yang Dihitung
+
+| Kelompok | Fitur |
+|---|---|
+| Geometri | jumlah sudut, rasio aspek, extent, kebulatan (circularity), soliditas, eksentrisitas |
+| Topologi | jumlah lubang, bilangan Euler |
+| Momen bentuk | Hu Moments 1–7 (skala log) |
+| Momen warna (HSV) | rata-rata, simpangan baku, dan kemiringan (skewness) untuk hue, saturasi, kecerahan |
 
 ## Struktur Dataset
 
