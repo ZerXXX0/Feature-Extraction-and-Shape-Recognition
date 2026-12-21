@@ -51,7 +51,8 @@ def main():
 
     print()
     print(f"Gambar seluruhnya benar : {jumlah_gambar_sesuai}/{len(kunci_semua)}")
-    print(f"Objek terdeteksi benar  : {total_benar}/{total_objek} ({100 * total_benar / total_objek:.1f}%)")
+    persentase = (100 * total_benar / total_objek) if total_objek > 0 else 0.0
+    print(f"Objek terdeteksi benar  : {total_benar}/{total_objek} ({persentase:.1f}%)")
 
 
 if __name__ == "__main__":

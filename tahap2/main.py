@@ -6,7 +6,15 @@ import cv2
 from fitur import cari_kontur, hitung_fitur
 from klasifikasi import KELAS_OBJEK, tentukan_objek
 from morfologi import closing, opening
-from pra_proses import baca_citra, hapus_latar, haluskan, perkecil_citra, perkirakan_latar, ubah_ke_biner
+from pra_proses import (
+    baca_citra,
+    gabung_selisih_visual,
+    hapus_latar,
+    haluskan,
+    perkecil_citra,
+    perkirakan_latar,
+    ubah_ke_biner,
+)
 from visualisasi import gambar_label, simpan_tahapan
 
 EKSTENSI_CITRA = (".png", ".jpg", ".jpeg")
@@ -16,8 +24,9 @@ def proses_citra(path):
     citra = perkecil_citra(baca_citra(path))
     citra_halus = haluskan(citra)
     latar = perkirakan_latar(citra_halus)
-    selisih = hapus_latar(citra_halus, latar)
-    biner = ubah_ke_biner(selisih)
+    selisih_cahaya, selisih_kroma = hapus_latar(citra_halus, latar)
+    selisih_visual = gabung_selisih_visual(selisih_cahaya, selisih_kroma)
+    biner = ubah_ke_biner(selisih_cahaya, selisih_kroma)
     setelah_opening = opening(biner)
     setelah_closing = closing(setelah_opening)
 
@@ -25,7 +34,7 @@ def proses_citra(path):
         "1_asli": citra,
         "2_halus": citra_halus,
         "3_latar": latar,
-        "4_selisih": selisih,
+        "4_selisih": selisih_visual,
         "5_biner": biner,
         "6_opening": setelah_opening,
         "7_closing": setelah_closing,

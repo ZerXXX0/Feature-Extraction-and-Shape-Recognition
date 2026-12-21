@@ -1,0 +1,32 @@
+{
+  "eraser_test_1.jpg": {
+    "eraser": 1
+  },
+  "eraser_test_2.jpg": {
+    "eraser": 1
+  },
+  "lead_refill_test_1.jpg": {
+    "lead_refill": 1
+  },
+  "lead_refill_test_2.jpg": {
+    "lead_refill": 1
+  },
+  "marker_test_1.jpg": {
+    "marker": 1
+  },
+  "marker_test_2.jpg": {
+    "marker": 1
+  },
+  "pencil_test_1.jpg": {
+    "pencil": 1
+  },
+  "pencil_test_2.jpg": {
+    "pencil": 1
+  },
+  "ruler_test_1.jpg": {
+    "ruler": 1
+  },
+  "ruler_test_2.jpg": {
+    "ruler": 1
+  }
+}

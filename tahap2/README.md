@@ -6,7 +6,7 @@ Program untuk mendeteksi, mengklasifikasikan, dan menghitung objek nyata dari fo
 
 | File | Langkah | Fungsi |
 |---|---|---|
-| `pra_proses.py` | 1. Pra-pemrosesan & segmentasi | `baca_citra`, `perkecil_citra`, `haluskan`, `perkirakan_latar`, `hapus_latar`, `ubah_ke_biner` |
+| `pra_proses.py` | 1. Pra-pemrosesan & segmentasi | `baca_citra`, `perkecil_citra`, `haluskan`, `perkirakan_latar`, `hapus_latar`, `gabung_selisih_visual`, `ubah_ke_biner` |
 | `morfologi.py` | 2. Operasi morfologi biner | `opening`, `closing` |
 | `fitur.py` | 3. Ekstraksi fitur | `cari_kontur`, `cari_lubang`, `hitung_fitur` |
 | `klasifikasi.py` | 4. Klasifikasi | `tentukan_objek` |

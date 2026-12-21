@@ -3,13 +3,15 @@ import math
 import cv2
 import numpy as np
 
-LUAS_MINIMUM = 500
+LUAS_MINIMUM = 1000
 LUAS_LUBANG_MINIMUM = 100
 EPSILON_SUDUT = 0.02
 
 
 def cari_kontur(biner):
-    semua_kontur, hierarki = cv2.findContours(biner, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    semua_kontur, hierarki = cv2.findContours(biner, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    if hierarki is None:
+        return []
 
     daftar_kontur = []
     for nomor, kontur in enumerate(semua_kontur):
@@ -50,13 +52,16 @@ def hitung_fitur(citra, kontur, lubang):
     jumlah_sudut = len(poligon)
 
     (_, _), (lebar, tinggi), _ = cv2.minAreaRect(kontur)
-    rasio_aspek = max(lebar, tinggi) / min(lebar, tinggi)
-    extent = luas / (lebar * tinggi)
+    sisi_pendek = min(lebar, tinggi)
+    luas_kotak = lebar * tinggi
+    rasio_aspek = max(lebar, tinggi) / sisi_pendek if sisi_pendek > 0 else 0.0
+    extent = luas / luas_kotak if luas_kotak > 0 else 0.0
 
-    kebulatan = 4 * math.pi * luas / (keliling * keliling)
+    kebulatan = 4 * math.pi * luas / (keliling * keliling) if keliling > 0 else 0.0
 
     selubung = cv2.convexHull(kontur)
-    soliditas = luas / cv2.contourArea(selubung)
+    luas_selubung = cv2.contourArea(selubung)
+    soliditas = luas / luas_selubung if luas_selubung > 0 else 0.0
 
     masker = buat_masker(citra.shape[:2], kontur, lubang)
     hue, saturasi, kecerahan = hitung_warna(citra, masker)

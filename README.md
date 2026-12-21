@@ -5,7 +5,7 @@ Tugas Besar 2 Pengolahan Citra Digital. Klasifikasi objek memakai pengolahan cit
 | Folder | Isi |
 |---|---|
 | [`tahap1/`](tahap1/) | Deteksi bentuk geometri 2D (lingkaran, segitiga, kotak, bintang, segilima) dari citra biner sintetis |
-| `tahap2/` | Deteksi objek dunia nyata dari foto kamera (belum dibuat) |
+| [`tahap2/`](tahap2/) | Deteksi objek dunia nyata (eraser, lead_refill, marker, pencil, ruler) dari foto kamera |
 | `submit/` | Berkas pengumpulan Tahap 1 |
 
 Setiap tahap dijalankan dari dalam foldernya masing-masing. Petunjuk lengkap ada di README tiap folder.

@@ -1,9 +1,12 @@
 import cv2
+import numpy as np
 
 UKURAN_MAKSIMUM = 1000
 UKURAN_BLUR = 5
 SKALA_LATAR = 10
 UKURAN_MEDIAN_LATAR = 51
+FAKTOR_AMBANG_KROMA = 5.0
+AMBANG_KROMA_MIN = 7.0
 
 
 def baca_citra(path):
@@ -29,18 +32,31 @@ def haluskan(citra):
 
 def perkirakan_latar(citra_halus):
     tinggi, lebar = citra_halus.shape[:2]
-    ukuran_kecil = (lebar // SKALA_LATAR, tinggi // SKALA_LATAR)
+    ukuran_kecil = (max(1, lebar // SKALA_LATAR), max(1, tinggi // SKALA_LATAR))
     kecil = cv2.resize(citra_halus, ukuran_kecil, interpolation=cv2.INTER_AREA)
     latar_kecil = cv2.medianBlur(kecil, UKURAN_MEDIAN_LATAR)
     return cv2.resize(latar_kecil, (lebar, tinggi), interpolation=cv2.INTER_LINEAR)
 
 
 def hapus_latar(citra_halus, latar):
-    selisih_warna = cv2.absdiff(citra_halus, latar)
-    biru, hijau, merah = cv2.split(selisih_warna)
-    return cv2.max(cv2.max(biru, hijau), merah)
+    lab = cv2.cvtColor(citra_halus, cv2.COLOR_BGR2LAB).astype(np.float32)
+    lab_latar = cv2.cvtColor(latar, cv2.COLOR_BGR2LAB).astype(np.float32)
+    selisih_cahaya = np.abs(lab[:, :, 0] - lab_latar[:, :, 0])
+    selisih_kroma = np.linalg.norm(lab[:, :, 1:] - lab_latar[:, :, 1:], axis=2)
+    return selisih_cahaya, selisih_kroma
 
 
-def ubah_ke_biner(selisih):
-    _, biner = cv2.threshold(selisih, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    return biner
+def gabung_selisih_visual(selisih_cahaya, selisih_kroma):
+    return np.clip(np.maximum(selisih_cahaya, selisih_kroma * 4.0), 0, 255).astype(np.uint8)
+
+
+def ubah_ke_biner(selisih_cahaya, selisih_kroma):
+    cahaya_u8 = np.clip(selisih_cahaya, 0, 255).astype(np.uint8)
+    _, biner_cahaya = cv2.threshold(cahaya_u8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+    median_kroma = float(np.median(selisih_kroma))
+    mad_kroma = max(float(np.median(np.abs(selisih_kroma - median_kroma))), 0.5)
+    ambang_kroma = max(median_kroma + FAKTOR_AMBANG_KROMA * 1.4826 * mad_kroma, AMBANG_KROMA_MIN)
+    biner_kroma = (selisih_kroma > ambang_kroma).astype(np.uint8) * 255
+
+    return cv2.bitwise_or(biner_cahaya, biner_kroma)
