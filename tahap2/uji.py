@@ -38,7 +38,7 @@ def tambah_rekap_kelas(rekap, jumlah_deteksi, kunci):
 def cetak_rekap_kelas(rekap):
     print("Rekap per kelas:")
     for kelas, nilai in rekap.items():
-        persen = 100 * nilai["benar"] / nilai["total"]
+        persen = (100 * nilai["benar"] / nilai["total"]) if nilai["total"] > 0 else 0.0
         print(f"  {kelas:<16} {nilai['benar']}/{nilai['total']} ({persen:.1f}%)")
 
 

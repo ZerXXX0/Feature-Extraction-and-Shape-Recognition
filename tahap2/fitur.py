@@ -40,10 +40,15 @@ def buat_masker(ukuran, kontur, lubang):
 
 
 def hitung_eksentrisitas(kontur):
+    if len(kontur) < 5:
+        return 0.0
     (_, _), (sumbu_1, sumbu_2), _ = cv2.fitEllipse(kontur)
     sumbu_panjang = max(sumbu_1, sumbu_2)
     sumbu_pendek = min(sumbu_1, sumbu_2)
-    return math.sqrt(1 - (sumbu_pendek / sumbu_panjang) ** 2)
+    if sumbu_panjang <= 0:
+        return 0.0
+    rasio = sumbu_pendek / sumbu_panjang
+    return math.sqrt(max(0.0, 1 - rasio ** 2))
 
 
 def hitung_momen_hu(kontur):
@@ -62,6 +67,13 @@ def hitung_momen_warna(citra, masker):
     piksel_objek = hsv[masker > 0].astype(np.float64)
 
     momen = {}
+    if len(piksel_objek) == 0:
+        for nama in NAMA_KANAL:
+            momen[nama + "_rata"] = 0.0
+            momen[nama + "_simpangan"] = 0.0
+            momen[nama + "_kemiringan"] = 0.0
+        return momen
+
     for nomor_kanal, nama in enumerate(NAMA_KANAL):
         nilai = piksel_objek[:, nomor_kanal]
         rata_rata = nilai.mean()

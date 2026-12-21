@@ -12,8 +12,8 @@ Program untuk mendeteksi, mengklasifikasikan, dan menghitung objek nyata dari fo
 | `klasifikasi.py` | 4. Klasifikasi | `tentukan_objek` |
 | `visualisasi.py` | Label hasil & gambar tiap tahap | `gambar_label`, `simpan_tahapan` |
 | `main.py` | Program utama | `proses_citra`, `deteksi_objek`, `hitung_jumlah`, `format_hasil` |
-| `kalibrasi.py` | Profil fitur tiap kelas | `kumpulkan_fitur_kelas`, `cetak_rentang` |
-| `uji.py` | Pengujian terhadap kunci jawaban | `periksa_gambar` |
+| `kalibrasi.py` | Profil fitur tiap kelas | `kumpulkan_fitur_kelas`, `cetak_profil` |
+| `uji.py` | Pengujian terhadap kunci jawaban | `periksa_gambar`, `tambah_rekap_kelas`, `cetak_rekap_kelas` |
 
 ## Fitur yang Dihitung
 

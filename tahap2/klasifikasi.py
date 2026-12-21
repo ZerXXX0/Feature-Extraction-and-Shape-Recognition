@@ -6,9 +6,9 @@ def tentukan_objek(fitur):
     extent = fitur["extent"]
     bulat = fitur["kebulatan"]
     solid = fitur["soliditas"]
-    hue = fitur["hue"]
-    sat = fitur["saturasi"]
-    val = fitur["kecerahan"]
+    hue = fitur["hue_rata"]
+    sat = fitur["saturasi_rata"]
+    val = fitur["kecerahan_rata"]
 
     if (1.1 <= rasio <= 3.0 and bulat >= 0.55 and solid >= 0.85
             and extent >= 0.70 and sat <= 50 and val >= 130):

@@ -27,8 +27,24 @@ def periksa_gambar(jumlah_deteksi, kunci):
     return jumlah_benar, kesalahan
 
 
+def tambah_rekap_kelas(rekap, jumlah_deteksi, kunci):
+    for kelas, seharusnya in kunci.items():
+        if kelas not in rekap:
+            rekap[kelas] = {"benar": 0, "total": 0}
+        rekap[kelas]["benar"] += min(seharusnya, jumlah_deteksi.get(kelas, 0))
+        rekap[kelas]["total"] += seharusnya
+
+
+def cetak_rekap_kelas(rekap):
+    print("Rekap per kelas:")
+    for kelas, nilai in rekap.items():
+        persen = (100 * nilai["benar"] / nilai["total"]) if nilai["total"] > 0 else 0.0
+        print(f"  {kelas:<16} {nilai['benar']}/{nilai['total']} ({persen:.1f}%)")
+
+
 def main():
     kunci_semua = baca_kunci()
+    rekap = {}
     total_benar = 0
     total_objek = 0
     jumlah_gambar_sesuai = 0
@@ -37,6 +53,7 @@ def main():
         _, daftar_objek, _ = deteksi_objek(os.path.join(FOLDER_TESTING, nama_file))
         jumlah_deteksi = hitung_jumlah(daftar_objek)
         jumlah_benar, kesalahan = periksa_gambar(jumlah_deteksi, kunci)
+        tambah_rekap_kelas(rekap, jumlah_deteksi, kunci)
 
         jumlah_objek = sum(kunci.values())
         total_benar += jumlah_benar
@@ -49,6 +66,8 @@ def main():
         if not kesalahan:
             jumlah_gambar_sesuai += 1
 
+    print()
+    cetak_rekap_kelas(rekap)
     print()
     print(f"Gambar seluruhnya benar : {jumlah_gambar_sesuai}/{len(kunci_semua)}")
     persentase = (100 * total_benar / total_objek) if total_objek > 0 else 0.0
