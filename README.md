@@ -9,6 +9,7 @@ Tugas Besar 2 Pengolahan Citra Digital. Klasifikasi objek memakai pengolahan cit
 | [`tahap2/`](tahap2/) | Deteksi objek dunia nyata (eraser, lead_refill, marker, pencil, ruler) dari foto kamera |
 | [`submit_tahap2/`](submit_tahap2/) | Berkas pengumpulan Tahap 2 |
 | [`demo/`](demo/) | Aplikasi demo Streamlit terpadu untuk Tahap 1 dan Tahap 2 |
+| [`explanations/`](explanations/) | Dokumentasi visual HTML interaktif cara kerja Tahap 1, Tahap 2, dan demo |
 
 Setiap tahap dijalankan dari dalam foldernya masing-masing. Petunjuk lengkap ada di README tiap folder.
 

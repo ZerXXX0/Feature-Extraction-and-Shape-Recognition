@@ -7,6 +7,7 @@ import numpy as np
 import streamlit as st
 
 from kanvas import kanvas_gambar_tahap1
+from penjelasan import tampilkan_panduan
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR_TAHAP1 = os.path.join(ROOT_DIR, "tahap1")
@@ -237,11 +238,11 @@ def jalankan_tahap2():
 
     sumber = st.sidebar.radio(
         "Sumber foto",
-        ["Dataset testing (10 foto)", "Dataset kalibrasi (15 foto)", "Unggah foto"],
+        ["Dataset testing (13 foto)", "Dataset kalibrasi (15 foto)", "Unggah foto"],
         key="t2_sumber",
     )
 
-    if sumber == "Dataset testing (10 foto)":
+    if sumber == "Dataset testing (13 foto)":
         daftar_path = mn.daftar_file_citra(DATASET_TAHAP2_TESTING)
         daftar_nama = [os.path.basename(p) for p in daftar_path]
         nama_file = st.sidebar.selectbox("Pilih foto uji", daftar_nama, key="t2_test_file")
@@ -341,7 +342,7 @@ def jalankan_tahap2():
             tabel_momen.append(baris)
         st.dataframe(tabel_momen, hide_index=True, width="stretch")
 
-    with st.expander("Evaluasi seluruh dataset testing (10 foto)"):
+    with st.expander("Evaluasi seluruh dataset testing (13 foto)"):
         if st.button("Jalankan Evaluasi Dataset Testing", key="btn_eval_t2"):
             kunci_semua = uji.baca_kunci(DATASET_TAHAP2_TESTING)
             rekap = {}
@@ -382,6 +383,15 @@ def jalankan_tahap2():
         )
 
 
+def jalankan_panduan():
+    m1 = muat_modul_tahap(DIR_TAHAP1, ["pra_proses", "fitur", "klasifikasi", "visualisasi", "main"])
+    m2 = muat_modul_tahap(
+        DIR_TAHAP2,
+        ["pra_proses", "morfologi", "fitur", "klasifikasi", "visualisasi", "main", "uji"],
+    )
+    tampilkan_panduan(m1, m2, DATASET_TAHAP1, DATASET_TAHAP2_TESTING)
+
+
 def main():
     st.set_page_config(page_title="Demo PCD — Tahap 1 & Tahap 2", layout="wide")
     st.sidebar.title("Demo Tugas Besar 2")
@@ -389,12 +399,15 @@ def main():
 
     pilihan = st.sidebar.radio(
         "Pilih Tahap",
-        ["Tahap 2 — Objek Dunia Nyata", "Tahap 1 — Bentuk Geometri 2D"],
+        ["Tahap 2 — Objek Dunia Nyata", "Tahap 1 — Bentuk Geometri 2D", "Panduan — Cara Kerja Program"],
+        key="menu_tahap",
     )
     st.sidebar.divider()
 
     if pilihan.startswith("Tahap 1"):
         jalankan_tahap1()
+    elif pilihan.startswith("Panduan"):
+        jalankan_panduan()
     else:
         jalankan_tahap2()
 

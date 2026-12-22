@@ -28,5 +28,20 @@
   },
   "ruler_test_2.jpg": {
     "ruler": 1
+  },
+  "multi_test_1.jpg": {
+    "ruler": 1,
+    "lead_refill": 1,
+    "pencil": 1
+  },
+  "multi_test_2.jpg": {
+    "ruler": 1,
+    "lead_refill": 1,
+    "pencil": 1
+  },
+  "multi_test_3.jpg": {
+    "ruler": 1,
+    "lead_refill": 1,
+    "pencil": 1
   }
 }

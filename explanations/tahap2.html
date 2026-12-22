@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tahap 2 — Real-World Object Detection Explained</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand">DIP Tubes 2 · Explanations</span>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="tahap1.html">Tahap 1 (2D Shapes)</a>
+      <a href="tahap2.html" class="active">Tahap 2 (Real-World)</a>
+      <a href="demo_app.html">Streamlit Demo</a>
+    </nav>
+    <button id="themeToggle" class="theme-btn" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">tahap2/ · Real Camera Photos · 24 Features</span>
+    <h1>Tahap 2 — Real-World Object Detection</h1>
+    <p>How real <code>4096×3072</code> smartphone photos of stationery items are normalized, background-subtracted in <strong>CIE Lab</strong> color space, cleaned via binary morphology, profiled with <strong>24 classical descriptors</strong>, and classified by rule-based thresholds with <strong>100% accuracy</strong> on both calibration (15/15) and testing (10/10) splits.</p>
+    <div class="flow">
+      <div class="flow-step"><b>1. Resize &amp; Blur</b><small>Max 1000 px, Gaussian 5×5</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>2. Bg Model</b><small>1/10 scale, median 51×51</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>3. CIE Lab</b><small><code>Otsu(ΔL) OR MAD(ΔC)</code></small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>4. Morphology</b><small>Ellipse 5×5 Open→Close</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>5. RETR_TREE</b><small>24 shape/Euler/Hu/HSV</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>6. Rules</b><small>5 classes or reject</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>The 5 Stationery Classes (25 Original Photos)</h2>
+    <p>Each class has <strong>5 camera photos</strong> (3 in <code>dataset/kalibrasi/&lt;class&gt;/</code> and 2 in <code>dataset/testing/</code>) covering varied positions, arbitrary rotations, extreme distance/scale changes (<code>7,777 px</code> to <code>104,214 px</code>), and two different backgrounds (dark matte desk vs plain pink cloth).</p>
+    <div class="grid-5">
+      <figure>
+        <img src="assets/cls_eraser.jpg" alt="eraser sample">
+        <figcaption><b><code>eraser</code></b><br>Dark desk · compact, bright, low saturation</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cls_lead_refill.jpg" alt="lead_refill sample">
+        <figcaption><b><code>lead_refill</code></b><br>Pink cloth · medium rect, blue-purple hue</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cls_marker.jpg" alt="marker sample">
+        <figcaption><b><code>marker</code></b><br>Pink cloth · cream body + black cap</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cls_pencil.jpg" alt="pencil sample">
+        <figcaption><b><code>pencil</code></b><br>Pink cloth · very slim, saturated blue</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cls_ruler.jpg" alt="ruler sample">
+        <figcaption><b><code>ruler</code></b><br>Dark desk · long, very bright &amp; neutral</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Full 8-Stage Pipeline Visual Walkthrough</h2>
+    <p>Tracing <code>tahap2/dataset/testing/marker_test_1.jpg</code> through every function in <code>main.py</code> → <code>proses_citra()</code> and <code>deteksi_objek()</code>.</p>
+    <div class="grid-4">
+      <figure>
+        <img src="assets/t2_m1_1_asli.jpg" alt="Stage 1 original">
+        <figcaption><span class="step-badge">1</span><b><code>1_asli</code></b><br>Downscaled from <code>4096×3072</code> to <code>1000×750</code> with <code>INTER_AREA</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_2_halus.jpg" alt="Stage 2 Gaussian blur">
+        <figcaption><span class="step-badge">2</span><b><code>2_halus</code></b><br><code>GaussianBlur(5×5)</code> suppresses ISO grain and cloth texture.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_3_latar.jpg" alt="Stage 3 estimated background">
+        <figcaption><span class="step-badge">3</span><b><code>3_latar</code></b><br>Resize 1/10 → <code>medianBlur(51)</code> → resize up. Smooth lighting map without the marker.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_4_selisih.jpg" alt="Stage 4 Lab difference">
+        <figcaption><span class="step-badge">4</span><b><code>4_selisih</code></b><br>Combined visual difference <code>max(ΔL, 4·ΔC)</code> in CIE Lab space.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_5_biner.jpg" alt="Stage 5 binary mask">
+        <figcaption><span class="step-badge">5</span><b><code>5_biner</code></b><br><code>Otsu(ΔL) OR MAD(ΔC)</code> recovers both black cap and cream body.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_6_opening.jpg" alt="Stage 6 opening">
+        <figcaption><span class="step-badge">6</span><b><code>6_opening</code></b><br>Ellipse <code>5×5</code> Opening removes stray pixels and frayed edge noise.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_7_closing.jpg" alt="Stage 7 closing">
+        <figcaption><span class="step-badge">7</span><b><code>7_closing</code></b><br>Ellipse <code>5×5</code> Closing bridges the gap between cap and body.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_8_hasil.jpg" alt="Stage 8 final output">
+        <figcaption><span class="step-badge">8</span><b><code>8_hasil</code></b><br>Classified as <code>marker</code> (AR <code>7.70</code>, S <code>77</code>, V <code>147</code>).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Deep Dive: Why CIE Lab Luminance + Chroma Works</h2>
+    <p>Inside <code>tahap2/pra_proses.py</code>, subtracting the estimated background in perceptual <strong>CIE Lab</strong> separates brightness changes (<code>ΔL</code>) from color-tint changes (<code>ΔC</code>). Here is how those two channels team up on <code>marker_test_1.jpg</code>:</p>
+    <div class="grid-4">
+      <figure>
+        <img src="assets/t2_m1_dl.jpg" alt="Luminance difference dL">
+        <figcaption><b>Channel A: <code>ΔL</code> (Luminance)</b><br><code>|L - L_bg|</code> lights up the black cap strongly, but the cream body is faint.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_bl.jpg" alt="Otsu mask on dL">
+        <figcaption><b>Otsu on <code>ΔL</code></b><br>Because the black cap creates a huge variance jump, Otsu mostly keeps the cap.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_dc.jpg" alt="Chroma difference dC">
+        <figcaption><b>Channel B: <code>ΔC</code> (Chroma, ×8)</b><br><code>√(Δa² + Δb²)</code> ignores lighting shifts and highlights the cream body vs pink cloth.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t2_m1_bc.jpg" alt="MAD mask on dC">
+        <figcaption><b>MAD Threshold on <code>ΔC</code></b><br><code>T_C = max(med + 5·1.4826·MAD, 7.0)</code> (= <code>7.0</code> here) cleanly captures the body.</figcaption>
+      </figure>
+    </div>
+    <div class="callout ok">
+      <strong>Background-agnostic by design:</strong> Because both <code>ΔL = |L - L_bg|</code> and <code>ΔC = √(Δa² + Δb²)</code> are absolute differences, the exact same code handles bright objects on a dark desk (<code>eraser</code>, <code>ruler</code>) AND dark/colored/cream objects on pink cloth (<code>lead_refill</code>, <code>pencil</code>, <code>marker</code>) without hardcoding background polarity.
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Feature Extraction (24 Descriptors in <code>fitur.py</code>)</h2>
+    <p>Every top-level contour (<code>hierarchy parent == -1</code>, <code>area ≥ 1000 px</code>) is extracted with <code>cv2.RETR_TREE</code>. Internal holes (<code>area ≥ 100 px</code>) are excluded from the HSV color mask so printed barcodes or ruler hanging holes don't pollute color moments.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Features Computed</th>
+            <th>Count</th>
+            <th>Notes &amp; Guards</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Geometry</strong></td>
+            <td><code>jumlah_sudut</code>, <code>rasio_aspek</code>, <code>extent</code>, <code>kebulatan</code>, <code>soliditas</code>, <code>eksentrisitas</code></td>
+            <td class="num">6</td>
+            <td>Uses <code>minAreaRect</code>, <code>convexHull</code>, <code>fitEllipse</code> (guarded for <code>len(kontur) &lt; 5</code> and zero axes).</td>
+          </tr>
+          <tr>
+            <td><strong>Topology</strong></td>
+            <td><code>jumlah_lubang</code>, <code>bilangan_euler</code></td>
+            <td class="num">2</td>
+            <td><code>bilangan_euler = 1 - jumlah_lubang</code> (single connected object with <em>H</em> holes).</td>
+          </tr>
+          <tr>
+            <td><strong>Shape Moments</strong></td>
+            <td><code>hu_1</code> .. <code>hu_7</code> (log-scaled)</td>
+            <td class="num">7</td>
+            <td><code>-sign(h) · log₁₀(|h|)</code>; invariant to translation, rotation, and scale.</td>
+          </tr>
+          <tr>
+            <td><strong>HSV Color Moments</strong></td>
+            <td><code>{hue,saturasi,kecerahan}_{rata,simpangan,kemiringan}</code></td>
+            <td class="num">9</td>
+            <td>Mean, std, and skewness over masked object pixels (guarded for empty mask).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="light-img" style="margin-top:16px;">
+      <img src="assets/t2_feature_plots.png" alt="Feature separation scatter plots">
+      <figcaption><b>Feature Separation Across All 25 Photos:</b> Circles (●) = 15 calibration images, triangles (▲) = the 10 single-object testing images. Notice how all 5 classes cluster cleanly with zero overlap in aspect ratio vs brightness/saturation <em>and</em> along log <code>hu_1</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Interactive Rule Simulator (Tahap 2)</h2>
+    <p>Pick a real testing sample preset or drag the sliders to test <code>tahap2/klasifikasi.py</code> live. Notice how the non-background desk corner in <code>pencil_kal_2.jpg</code> is rejected as <code>tidak_dikenali</code>.</p>
+    <div class="sim">
+      <div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-p2="eraser">eraser_test_1</button>
+          <button type="button" class="preset-btn" data-p2="lead">lead_refill_test_1</button>
+          <button type="button" class="preset-btn" data-p2="marker">marker_test_1</button>
+          <button type="button" class="preset-btn" data-p2="pencil">pencil_test_1</button>
+          <button type="button" class="preset-btn" data-p2="ruler">ruler_test_1</button>
+          <button type="button" class="preset-btn" data-p2="corner">pencil_kal_2 corner</button>
+        </div>
+        <div class="sim-control">
+          <label><span><code>rasio_aspek</code></span><span id="t2_ar_v">7.70</span></label>
+          <input id="t2_ar" type="range" min="1.0" max="21.0" step="0.05" value="7.70">
+        </div>
+        <div class="sim-control">
+          <label><span><code>extent</code></span><span id="t2_ext_v">0.80</span></label>
+          <input id="t2_ext" type="range" min="0.20" max="1.00" step="0.01" value="0.80">
+        </div>
+        <div class="sim-control">
+          <label><span><code>kebulatan</code></span><span id="t2_bul_v">0.24</span></label>
+          <input id="t2_bul" type="range" min="0.05" max="1.00" step="0.01" value="0.24">
+        </div>
+        <div class="sim-control">
+          <label><span><code>soliditas</code></span><span id="t2_sol_v">0.93</span></label>
+          <input id="t2_sol" type="range" min="0.40" max="1.00" step="0.01" value="0.93">
+        </div>
+        <div class="sim-control">
+          <label><span><code>hue_rata</code> (0–179)</span><span id="t2_h_v">14</span></label>
+          <input id="t2_h" type="range" min="0" max="179" step="1" value="14">
+        </div>
+        <div class="sim-control">
+          <label><span><code>saturasi_rata</code> (0–255)</span><span id="t2_s_v">77</span></label>
+          <input id="t2_s" type="range" min="0" max="255" step="1" value="77">
+        </div>
+        <div class="sim-control">
+          <label><span><code>kecerahan_rata</code> (0–255)</span><span id="t2_v_v">147</span></label>
+          <input id="t2_v" type="range" min="0" max="255" step="1" value="147">
+        </div>
+      </div>
+      <div class="sim-result">
+        <div style="font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Predicted Class</div>
+        <div class="sim-class" id="t2_pred">marker</div>
+        <ul class="rule-check" id="t2_rules"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Failure Analysis: Before vs After Improvements</h2>
+    <p>Testing the initial pipeline (<code>max-BGR + Otsu + RETR_CCOMP</code>) revealed two concrete real-world bugs that we diagnosed and fixed.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Bug 1: Global Otsu Dropped the <code>marker</code> Body</h3>
+        <p style="font-size:14px;">The pitch-black cap had a massive RGB difference (&gt;170) against the pink cloth, pulling Otsu's global threshold too high (<code>T ≈ 67</code>) so the cream body vanished.</p>
+        <div class="grid-2" style="gap:8px;margin-top:8px;">
+          <figure>
+            <img src="assets/ba_marker_old_vis.jpg" alt="Old marker segmentation">
+            <figcaption><span class="badge bad">Before</span> Only black cap detected</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/ba_marker_new_vis.jpg" alt="New marker segmentation">
+            <figcaption><span class="badge ok">After</span> Full marker (Lab + MAD)</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Bug 2: <code>RETR_CCOMP</code> Double-Counted Barcode Text</h3>
+        <p style="font-size:14px;">Dark Stabilo barcode text created holes inside <code>eraser</code>. Under <code>RETR_CCOMP</code>, white islands inside holes were treated as top-level contours (<code>parent == -1</code>). Switching to <code>RETR_TREE</code> fixed it cleanly.</p>
+        <div class="grid-2" style="gap:8px;margin-top:8px;">
+          <figure>
+            <img src="assets/ba_eraser_old_vis.jpg" alt="Old eraser contours">
+            <figcaption><span class="badge bad">Before</span> 2 contours (<code>RETR_CCOMP</code>)</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/ba_eraser_new_vis.jpg" alt="New eraser contours">
+            <figcaption><span class="badge ok">After</span> 1 contour (<code>RETR_TREE</code>)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <h3>Extra Safety: Rejecting Background Outliers</h3>
+          <p>In <code>pencil_kal_2.jpg</code>, the top-right corner of the desk peeked past the pink cloth (area <code>3,974 px</code>). Because our rule checks shape <em>and</em> color together (<code>extent=0.55</code>, <code>S=63.3</code>, <code>AR=2.25</code>), it is cleanly flagged red as <code>tidak_dikenali</code> instead of miscounting as a stationery item.</p>
+          <p style="font-size:13.5px;color:var(--muted);">We also raised <code>LUAS_MINIMUM</code> from <code>500</code> to <code>1000 px</code> to suppress 500–790 px cloth-fold shadows while keeping the smallest far object (<code>7,777 px</code>) safe.</p>
+        </div>
+        <figure>
+          <img src="assets/t2_pk2_hasil.jpg" alt="pencil_kal_2 corner rejection">
+          <figcaption><code>pencil_kal_2.jpg</code> — Desk corner at top-right rejected as <code>tidak_dikenali</code>.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>All 13 Testing Set Results (15/19 objects, 78.9%)</h2>
+    <p>Verified via <code>python uji.py</code> (and the interactive evaluator inside <code>demo/app.py</code>). The 10 single-object photos all pass (<strong>10/10</strong>): every class scores 2/2 across huge scale changes (e.g., <code>lead_refill_test_1</code> = <code>7,777 px</code> vs <code>lead_refill_test_2</code> = <code>99,450 px</code>).</p>
+    <p><strong>Per class over all 13 photos:</strong> eraser 2/2, lead_refill 5/5, marker 2/2, pencil 4/5, ruler 2/5.</p>
+    <div class="grid-5">
+      <figure><img src="assets/out_eraser_test_1_hasil.jpg" alt="eraser_test_1"><figcaption><code>eraser_test_1</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_eraser_test_2_hasil.jpg" alt="eraser_test_2"><figcaption><code>eraser_test_2</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_lead_refill_test_1_hasil.jpg" alt="lead_refill_test_1"><figcaption><code>lead_refill_test_1</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_lead_refill_test_2_hasil.jpg" alt="lead_refill_test_2"><figcaption><code>lead_refill_test_2</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_marker_test_1_hasil.jpg" alt="marker_test_1"><figcaption><code>marker_test_1</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_marker_test_2_hasil.jpg" alt="marker_test_2"><figcaption><code>marker_test_2</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_pencil_test_1_hasil.jpg" alt="pencil_test_1"><figcaption><code>pencil_test_1</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_pencil_test_2_hasil.jpg" alt="pencil_test_2"><figcaption><code>pencil_test_2</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_ruler_test_1_hasil.jpg" alt="ruler_test_1"><figcaption><code>ruler_test_1</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_ruler_test_2_hasil.jpg" alt="ruler_test_2"><figcaption><code>ruler_test_2</code> <span class="badge ok">OK</span></figcaption></figure>
+      <figure><img src="assets/out_multi_test_1_hasil.jpg" alt="multi_test_1"><figcaption><code>multi_test_1</code> <span class="badge bad">1/3</span></figcaption></figure>
+      <figure><img src="assets/out_multi_test_2_hasil.jpg" alt="multi_test_2"><figcaption><code>multi_test_2</code> <span class="badge bad">2/3</span></figcaption></figure>
+      <figure><img src="assets/out_multi_test_3_hasil.jpg" alt="multi_test_3"><figcaption><code>multi_test_3</code> <span class="badge bad">2/3</span></figcaption></figure>
+    </div>
+    <h3>Multi-object photos (ruler + lead refill + pencil)</h3>
+    <p>The three <code>multi_test</code> photos each contain a steel ruler, a lead refill box and a pencil, labelled <code>{"ruler": 1, "lead_refill": 1, "pencil": 1}</code>. The lead refill box is found in all three. The <strong>ruler is missed in all three</strong> (in <code>multi_test_2</code> it runs diagonally and is cut by the frame edge, in <code>multi_test_3</code> it sits against the edge), and the <strong>pencil is missed in <code>multi_test_1</code></strong> (classed <code>tidak_dikenali</code>). The classification rules were calibrated on single-object photos and were not retuned for these.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="tahap1.html">&larr; Tahap 1</a> &nbsp;·&nbsp; <a href="demo_app.html">Next: Streamlit Demo &rarr;</a>
+  </div>
+</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const ids = ["ar", "ext", "bul", "sol", "h", "s", "v"];
+  const els = Object.fromEntries(ids.map((k) => [k, document.getElementById("t2_" + k)]));
+  const presets = {
+    eraser: { ar: 2.21, ext: 0.93, bul: 0.68, sol: 0.99, h: 80, s: 26, v: 228 },
+    lead:   { ar: 3.60, ext: 0.92, bul: 0.52, sol: 0.97, h: 131, s: 73, v: 96 },
+    marker: { ar: 7.70, ext: 0.80, bul: 0.24, sol: 0.93, h: 14, s: 77, v: 147 },
+    pencil: { ar: 17.50, ext: 0.88, bul: 0.14, sol: 0.95, h: 93, s: 120, v: 93 },
+    ruler:  { ar: 11.15, ext: 0.94, bul: 0.20, sol: 0.98, h: 22, s: 10, v: 211 },
+    corner: { ar: 2.25, ext: 0.55, bul: 0.44, sol: 0.92, h: 14, s: 63, v: 177 },
+  };
+
+  function evalRules() {
+    const ar = +els.ar.value, ext = +els.ext.value, bul = +els.bul.value, sol = +els.sol.value;
+    const h = +els.h.value, s = +els.s.value, v = +els.v.value;
+    document.getElementById("t2_ar_v").textContent = ar.toFixed(2);
+    document.getElementById("t2_ext_v").textContent = ext.toFixed(2);
+    document.getElementById("t2_bul_v").textContent = bul.toFixed(2);
+    document.getElementById("t2_sol_v").textContent = sol.toFixed(2);
+    document.getElementById("t2_h_v").textContent = h;
+    document.getElementById("t2_s_v").textContent = s;
+    document.getElementById("t2_v_v").textContent = v;
+
+    const checks = [
+      { name: "eraser", label: "eraser: AR 1.1–3.0, Bulat ≥0.55, Solid ≥0.85, Ext ≥0.70, S ≤50, V ≥130",
+        pass: ar >= 1.1 && ar <= 3.0 && bul >= 0.55 && sol >= 0.85 && ext >= 0.70 && s <= 50 && v >= 130 },
+      { name: "lead_refill", label: "lead_refill: AR 2.6–5.8, Solid ≥0.85, Ext ≥0.65, H 115–160, S ≥50, V ≤130",
+        pass: ar >= 2.6 && ar <= 5.8 && sol >= 0.85 && ext >= 0.65 && h >= 115 && h <= 160 && s >= 50 && v <= 130 },
+      { name: "marker", label: "marker: AR 5.8–10.0, Solid ≥0.80, Ext ≥0.65, S 30–100, V 100–200",
+        pass: ar >= 5.8 && ar <= 10.0 && sol >= 0.80 && ext >= 0.65 && s >= 30 && s <= 100 && v >= 100 && v <= 200 },
+      { name: "ruler", label: "ruler: AR 9.0–14.0, Solid ≥0.90, Ext ≥0.80, S ≤35, V ≥170",
+        pass: ar >= 9.0 && ar <= 14.0 && sol >= 0.90 && ext >= 0.80 && s <= 35 && v >= 170 },
+      { name: "pencil", label: "pencil: AR ≥12.5, Bulat ≤0.22, Solid ≥0.85, Ext ≥0.65, H 60–115, S ≥85, V ≤125",
+        pass: ar >= 12.5 && bul <= 0.22 && sol >= 0.85 && ext >= 0.65 && h >= 60 && h <= 115 && s >= 85 && v <= 125 },
+    ];
+    let winner = "tidak_dikenali", won = false;
+    const ul = document.getElementById("t2_rules");
+    ul.innerHTML = "";
+    checks.forEach((chk) => {
+      const li = document.createElement("li");
+      li.textContent = (chk.pass ? "✓ " : "· ") + chk.label;
+      if (chk.pass && !won) {
+        won = true; winner = chk.name; li.className = "winner";
+      } else if (chk.pass) {
+        li.className = "pass";
+      }
+      ul.appendChild(li);
+    });
+    document.getElementById("t2_pred").textContent = winner;
+  }
+
+  ids.forEach((k) => els[k].addEventListener("input", evalRules));
+  document.querySelectorAll("[data-p2]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = presets[btn.dataset.p2];
+      ids.forEach((k) => els[k].value = p[k]);
+      evalRules();
+    });
+  });
+  evalRules();
+})();
+</script>
+</body>
+</html>

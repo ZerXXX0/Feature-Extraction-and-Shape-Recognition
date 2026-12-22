@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streamlit Demo &amp; Draw Canvas Explained</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand">DIP Tubes 2 · Explanations</span>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="tahap1.html">Tahap 1 (2D Shapes)</a>
+      <a href="tahap2.html">Tahap 2 (Real-World)</a>
+      <a href="demo_app.html" class="active">Streamlit Demo</a>
+    </nav>
+    <button id="themeToggle" class="theme-btn" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">demo/ · Streamlit 1.50+ · Components v2</span>
+    <h1>How the Unified Streamlit Demo &amp; Draw Canvas Work</h1>
+    <p>The <code>demo/</code> folder runs both Tahap 1 and Tahap 2 inside one interactive web app—with zero duplicated datasets or algorithm code, live pipeline tuning sliders, a before/after bug comparison toggle, and a custom inline drawing canvas.</p>
+    <pre><code>conda activate dip_env
+streamlit run demo/app.py</code></pre>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>1. Isolated Module Loading (<code>demo/app.py</code>)</h2>
+    <p>Both <code>tahap1/</code> and <code>tahap2/</code> use identical filenames (<code>pra_proses.py</code>, <code>fitur.py</code>, <code>klasifikasi.py</code>, <code>visualisasi.py</code>, <code>main.py</code>). Importing both directly in one Python process would overwrite <code>sys.modules["fitur"]</code>.</p>
+    <p><code>muat_modul_tahap(folder_tahap, daftar_modul)</code> solves this cleanly by temporarily popping those names from <code>sys.modules</code>, prepending the target folder to <code>sys.path</code>, importing the modules, caching the resulting dict with <code>@st.cache_resource</code>, and restoring <code>sys.modules</code> + <code>sys.path</code> in a <code>finally</code> block.</p>
+    <div class="flow">
+      <div class="flow-step"><b>Backup State</b><small>Save conflicting <code>sys.modules</code> &amp; <code>sys.path</code></small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>Swap Path</b><small>Insert <code>tahap1/</code> or <code>tahap2/</code> at index 0</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>Import &amp; Cache</b><small>Store module dict via <code>@st.cache_resource</code></small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>Restore</b><small>Put original <code>sys.modules</code> &amp; <code>sys.path</code> back</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>2. Custom Inline Drawing Canvas (<code>demo/kanvas.py</code>)</h2>
+    <p>Streamlit <code>1.68.0</code> requires installed packages to declare <code>asset_dir</code> in <code>pyproject.toml</code> to use file-backed CSS in <code>st.components.v2</code>, which breaks older installs of <code>streamlit-drawable-canvas</code>. Instead, <code>kanvas.py</code> registers a zero-dependency inline component with raw HTML, CSS, and JS strings.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>4 Drawing Modes</h3>
+        <ul style="margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.7;">
+          <li><strong>Isi Otomatis:</strong> freehand closed loop auto-filled white on pointer release.</li>
+          <li><strong>Kuas:</strong> thick white brush (<code>4–40 px</code>).</li>
+          <li><strong>Poligon:</strong> click vertices; double-click, click start node, or hit <em>Tutup Poligon</em> to fill.</li>
+          <li><strong>Penghapus:</strong> black brush to carve or erase shapes.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>State Lifecycle Safety</h3>
+        <p style="font-size:14px;">Every Streamlit rerun re-invokes the JS mount function with the same DOM node. Checking <code>root.dataset.initialized === '1'</code> prevents duplicate listeners and preserves all canvas strokes while updating the latest <code>setStateValue</code> callback reference.</p>
+      </div>
+      <div class="card">
+        <h3>Browser → Python Sync</h3>
+        <p style="font-size:14px;">On stroke completion, polygon close, undo, or clear, JS emits <code>canvas.toDataURL('image/png')</code> via <code>setStateValue('image', ...)</code>. Python decodes it with <code>base64.b64decode</code> + <code>cv2.imdecode</code> into a BGR NumPy image ready for Tahap 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>3. Interactive Features Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>View</th>
+            <th>Input Sources</th>
+            <th>Interactive Controls</th>
+            <th>Outputs Shown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tahap 1</strong></td>
+            <td><code>dataset/</code> (6 images), file upload, <strong>Gambar sendiri</strong> canvas</td>
+            <td>Binary threshold slider (0–255), canvas tool/size/undo/clear</td>
+            <td>Standard count string, metric cards, Original → Binary → Detection, feature table, rules</td>
+          </tr>
+          <tr>
+            <td><strong>Tahap 2</strong></td>
+            <td><code>testing/</code> (13 photos, incl. 3 multi-object), <code>kalibrasi/</code> (15 photos), photo upload</td>
+            <td>Chroma MAD factor, chroma floor, morphology kernel (3–11), min contour area, before/after toggle</td>
+            <td>Standard count string, metric cards, 8-stage pipeline grid, 24-feature tabbed tables, live <code>uji.py</code> evaluator</td>
+          </tr>
+          <tr>
+            <td><strong>Panduan</strong></td>
+            <td>Any <code>testing/</code> photo as the example (sidebar), plus the Tahap 1 dataset for the corner demo</td>
+            <td>Blur window, median window, morphology kernel, corner tolerance ε, pixel patch position, which object to inspect</td>
+            <td>10 tabs explaining each step for beginners: live stage images, Gaussian weight chart, Lab/HSV channels, tilted box and convex hull overlay, per-class rule checklist, and one-click experiments over the 13 test photos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>File locations:</strong> <a href="../demo/app.py"><code>demo/app.py</code></a>, <a href="../demo/kanvas.py"><code>demo/kanvas.py</code></a>, <a href="../demo/requirements.txt"><code>demo/requirements.txt</code></a>, and <a href="../demo/README.md"><code>demo/README.md</code></a>.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="tahap2.html">&larr; Tahap 2</a> &nbsp;·&nbsp; <a href="index.html">Back to Overview</a>
+  </div>
+</footer>
+
+<script src="common.js"></script>
+</body>
+</html>

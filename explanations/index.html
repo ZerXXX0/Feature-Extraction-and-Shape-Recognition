@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How It Works — Classical Object Detection (Tahap 1 &amp; Tahap 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand">DIP Tubes 2 · Explanations</span>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Overview</a>
+      <a href="tahap1.html">Tahap 1 (2D Shapes)</a>
+      <a href="tahap2.html">Tahap 2 (Real-World)</a>
+      <a href="demo_app.html">Streamlit Demo</a>
+    </nav>
+    <button id="themeToggle" class="theme-btn" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Classical Image Processing · Zero ML / Zero DL</span>
+    <h1>How Tahap 1, Tahap 2 &amp; the Demo App Work</h1>
+    <p>
+      A visual, code-grounded guide explaining every stage of our rule-based object detection pipeline—from synthetic binary 2D shapes in <strong>Tahap 1</strong> to real-world camera photos in <strong>Tahap 2</strong> and the interactive <strong>Streamlit Demo</strong>.
+    </p>
+    <div class="pill-row">
+      <span class="pill">OpenCV + NumPy</span>
+      <span class="pill">Rule-Based Classification</span>
+      <span class="pill">CIE Lab Segmentation</span>
+      <span class="pill">24 Features (Shape + Euler + Hu + HSV)</span>
+      <span class="pill">Inline Drawing Canvas</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>5 + 5</b><span>Classes (Tahap 1 + Tahap 2)</span></div>
+      <div class="kpi"><b>46/46</b><span>Tahap 1 standard test accuracy</span></div>
+      <div class="kpi"><b>15/19</b><span>Tahap 2 test accuracy (78.9%; single-object 10/10, multi-object 5/9)</span></div>
+      <div class="kpi"><b>15/15</b><span>Tahap 2 calibration sanity</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Explore Each Module</h2>
+    <p>Open any page below for step-by-step visuals, real output images, exact formulas, code walkthroughs, and interactive rule simulators.</p>
+    <div class="grid-3">
+      <a href="tahap1.html" class="card card-link soft">
+        <span class="badge accent">Stage 1</span>
+        <h3>Tahap 1 — Synthetic 2D Shapes</h3>
+        <p>Detects <code>lingkaran</code>, <code>segitiga</code>, <code>kotak</code>, <code>bintang</code>, and <code>segilima</code> from clean binary images using threshold → <code>RETR_EXTERNAL</code> contours → polygon approximation &amp; solidity.</p>
+        <p style="font-size:13px;color:var(--accent);font-weight:600;">Open Tahap 1 guide &rarr;</p>
+      </a>
+      <a href="tahap2.html" class="card card-link soft">
+        <span class="badge ok">Stage 2</span>
+        <h3>Tahap 2 — Real-World Objects</h3>
+        <p>Detects <code>eraser</code>, <code>lead_refill</code>, <code>marker</code>, <code>pencil</code>, and <code>ruler</code> from phone photos using median background removal, CIE Lab (Otsu OR MAD), morphology, <code>RETR_TREE</code>, and 24 features.</p>
+        <p style="font-size:13px;color:var(--accent);font-weight:600;">Open Tahap 2 guide &rarr;</p>
+      </a>
+      <a href="demo_app.html" class="card card-link soft">
+        <span class="badge accent">UI Layer</span>
+        <h3>Streamlit Demo &amp; Draw Canvas</h3>
+        <p>Explains how <code>demo/app.py</code> isolates <code>tahap1/</code> and <code>tahap2/</code> imports, exposes live sliders &amp; before/after mode, and runs an inline <code>st.components.v2</code> drawing canvas.</p>
+        <p style="font-size:13px;color:var(--accent);font-weight:600;">Open Demo guide &rarr;</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Side-by-Side Comparison: Tahap 1 vs Tahap 2</h2>
+    <p>Moving from synthetic binary art to real camera photos breaks several simplifying assumptions. Here is how each pipeline stage evolved.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Tahap 1 (<code>tahap1/</code>)</th>
+            <th>Tahap 2 (<code>tahap2/</code>)</th>
+            <th>Why It Changed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Input</strong></td>
+            <td>Synthetic binary images (<code>.png/.jpg/.bmp</code>)</td>
+            <td>Real <code>4096×3072</code> phone photos (<code>.png/.jpg/.jpeg</code>)</td>
+            <td>Resized to max <code>1000 px</code> for speed; noise &amp; glare appear in real photos.</td>
+          </tr>
+          <tr>
+            <td><strong>Preprocessing</strong></td>
+            <td>Grayscale + fixed threshold <code>T = 127</code></td>
+            <td>Gaussian Blur <code>5×5</code> + median background estimation (1/10 scale, <code>51×51</code>)</td>
+            <td>Handles uneven illumination, soft shadows, and fabric/desk gradients.</td>
+          </tr>
+          <tr>
+            <td><strong>Segmentation</strong></td>
+            <td>Single global binary threshold</td>
+            <td>CIE Lab: <code>Otsu(ΔL) OR MAD(ΔC)</code></td>
+            <td>Old <code>max-BGR + Otsu</code> dropped the white <code>marker</code> body due to its black cap.</td>
+          </tr>
+          <tr>
+            <td><strong>Morphology</strong></td>
+            <td>None needed</td>
+            <td>Ellipse <code>5×5</code> Opening → Closing</td>
+            <td>Removes fabric speckles and closes gaps from printed text or silver ferrules.</td>
+          </tr>
+          <tr>
+            <td><strong>Contours</strong></td>
+            <td><code>RETR_EXTERNAL</code>, <code>area ≥ 50 px</code></td>
+            <td><code>RETR_TREE</code>, <code>area ≥ 1000 px</code> + holes <code>≥ 100 px</code></td>
+            <td>Prevents barcode islands inside <code>eraser</code> holes from double-counting.</td>
+          </tr>
+          <tr>
+            <td><strong>Features</strong></td>
+            <td>6 geometric features (area, perimeter, corners, AR, circularity, solidity)</td>
+            <td>24 features: geometry, eccentricity, Euler number, log Hu 1–7, HSV color moments (mean, std, skewness)</td>
+            <td>Color &amp; elongation separate real stationery far more reliably than corner count alone.</td>
+          </tr>
+          <tr>
+            <td><strong>Rejection</strong></td>
+            <td>Returns <code>tidak_dikenali</code></td>
+            <td>Returns <code>tidak_dikenali</code></td>
+            <td>Rejects non-background patches (e.g. desk corner in <code>pencil_kal_2.jpg</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Repository Map</h2>
+    <div class="grid-2">
+      <div class="card soft">
+        <h3>Visual Preview: Tahap 1 vs Tahap 2</h3>
+        <div class="grid-2" style="gap:10px;margin-top:8px;">
+          <figure>
+            <img src="assets/t1_4_hasil.png" alt="Tahap 1 result">
+            <figcaption><b>Tahap 1:</b> Binary shapes (<code>test2_rotasi_skala.png</code>)</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/t2_m1_8_hasil.jpg" alt="Tahap 2 result">
+            <figcaption><b>Tahap 2:</b> Real camera photo (<code>marker_test_1.jpg</code>)</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="card soft">
+        <h3>Project Folders</h3>
+        <ul style="margin:6px 0 0 18px;padding:0;line-height:1.75;font-size:14.5px;">
+          <li><code>tahap1/</code> — Source code, synthetic dataset, PDF report, and <code>tahap1/submit/</code>.</li>
+          <li><code>tahap2/</code> — Real-world pipeline (<code>pra_proses.py</code>, <code>morfologi.py</code>, <code>fitur.py</code>, <code>klasifikasi.py</code>, <code>kalibrasi.py</code>, <code>uji.py</code>, <code>visualisasi.py</code>, <code>main.py</code>).</li>
+          <li><code>submit_tahap2/</code> — Standalone submission copy + 5-page PDF report.</li>
+          <li><code>demo/</code> — Unified Streamlit app with interactive draw canvas (<code>kanvas.py</code>).</li>
+          <li><code>explanations/</code> — This visual HTML documentation folder.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <strong>Team Members:</strong> Ameta Noveolyn (103012300240) · Muhammad Ghozy Abdurrahman (103012330264) · Syahdan Rizqi Ruhendy (103012330308)
+  </div>
+</footer>
+
+<script src="common.js"></script>
+</body>
+</html>

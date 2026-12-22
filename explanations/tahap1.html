@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tahap 1 — 2D Shape Detection Explained</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand">DIP Tubes 2 · Explanations</span>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="tahap1.html" class="active">Tahap 1 (2D Shapes)</a>
+      <a href="tahap2.html">Tahap 2 (Real-World)</a>
+      <a href="demo_app.html">Streamlit Demo</a>
+    </nav>
+    <button id="themeToggle" class="theme-btn" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">tahap1/ · Binary Synthetic Images</span>
+    <h1>Tahap 1 — 2D Geometric Shape Detection</h1>
+    <p>How clean black-and-white shapes are segmented, converted into rotation- and scale-invariant geometric descriptors, and classified by a 6-step decision cascade into <code>lingkaran</code>, <code>segitiga</code>, <code>kotak</code>, <code>bintang</code>, or <code>segilima</code>.</p>
+    <div class="flow">
+      <div class="flow-step"><b>1. Grayscale</b><small><code>cv2.cvtColor(BGR2GRAY)</code></small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>2. Threshold</b><small>Fixed <code>T = 127</code> binary</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>3. Contours</b><small><code>RETR_EXTERNAL</code>, <code>area ≥ 50</code></small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>4. Geometry</b><small><code>approxPolyDP</code>, hull, rect</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step"><b>5. Rules</b><small>Ordered <code>if</code> cascade</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Step-by-Step Pipeline Visuals</h2>
+    <p>Example run on <code>tahap1/dataset/test2_rotasi_skala.png</code>, containing rotated and rescaled versions of all 5 shape classes.</p>
+    <div class="grid-4">
+      <figure>
+        <img src="assets/t1_1_asli.png" alt="Original synthetic image">
+        <figcaption><span class="step-badge">1</span><b>Original Input</b><br>Clean white shapes on black canvas with varying scale and rotation.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t1_2_biner.png" alt="Thresholded binary image">
+        <figcaption><span class="step-badge">2</span><b>Binary Threshold (T=127)</b><br>Removes slight JPEG ringing or anti-aliasing gray edge pixels.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t1_3_fitur.png" alt="Polygon approximation and convex hull">
+        <figcaption><span class="step-badge">3</span><b>Hull &amp; Polygon Vertices</b><br>Yellow = convex hull; blue = <code>approxPolyDP</code>; green dots = counted corners.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/t1_4_hasil.png" alt="Final labeled detection">
+        <figcaption><span class="step-badge">4</span><b>Final Output</b><br><code>lingkaran=2; segitiga=2; kotak=3; bintang=1; segilima=2</code>.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Core Modules &amp; Geometric Formulas</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><code>pra_proses.py</code> — Fixed Thresholding</h3>
+        <p>Because Tahap 1 images are high-contrast synthetic silhouettes, a simple threshold <code>AMBANG_BINER = 127</code> cleanly separates foreground (255) from background (0) while suppressing lossy JPEG compression artifacts.</p>
+        <pre><code>AMBANG_BINER = 127
+
+def ubah_ke_biner(abu):
+    _, biner = cv2.threshold(abu, AMBANG_BINER, 255, cv2.THRESH_BINARY)
+    return biner</code></pre>
+      </div>
+      <div class="card">
+        <h3><code>fitur.py</code> — Contour &amp; Descriptors</h3>
+        <p>Uses <code>cv2.RETR_EXTERNAL</code> with <code>CHAIN_APPROX_NONE</code> and filters out tiny specks below <code>LUAS_MINIMUM = 50</code> pixels. Corner simplification uses <code>EPSILON_SUDUT = 0.02</code> (2% of perimeter).</p>
+        <div class="formula">circularity = 4π · A / P²</div><br>
+        <div class="formula">solidity = A / A_convex_hull</div><br>
+        <div class="formula">aspect_ratio = max(w, h) / min(w, h)</div>
+        <p style="font-size:13.5px;color:var(--muted);">Width and height come from rotated <code>cv2.minAreaRect</code> so <code>aspect_ratio</code> stays rotation-invariant.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Why Order Matters in <code>klasifikasi.py</code></h3>
+      <p>The rule cascade checks <strong>solidity first</strong> so a concave 5-pointed star (which can sometimes approximate to 5–10 vertices) is caught as <code>bintang</code> before polygon vertex rules run. Circles produce ~8+ vertices under <code>ε = 0.02·P</code>, so they fall through to the circularity + aspect ratio check.</p>
+      <pre><code>def tentukan_bentuk(fitur):
+    if fitur["soliditas"] &lt; 0.80:
+        return "bintang"
+    if fitur["jumlah_sudut"] == 3:
+        return "segitiga"
+    if fitur["jumlah_sudut"] == 4:
+        return "kotak"
+    if fitur["jumlah_sudut"] == 5:
+        return "segilima"
+    if fitur["kebulatan"] &gt;= 0.80 and fitur["rasio_aspek"] &lt;= 1.20:
+        return "lingkaran"
+    return "tidak_dikenali"</code></pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Interactive Rule Simulator (Tahap 1)</h2>
+    <p>Drag the sliders or pick a shape preset to see which rule fires first inside <code>tahap1/klasifikasi.py</code>.</p>
+    <div class="sim">
+      <div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-p1="star">Star (bintang)</button>
+          <button type="button" class="preset-btn" data-p1="tri">Triangle (segitiga)</button>
+          <button type="button" class="preset-btn" data-p1="rect">Rectangle (kotak)</button>
+          <button type="button" class="preset-btn" data-p1="pent">Pentagon (segilima)</button>
+          <button type="button" class="preset-btn" data-p1="circ">Circle (lingkaran)</button>
+          <button type="button" class="preset-btn" data-p1="oval">Oval (tidak_dikenali)</button>
+        </div>
+        <div class="sim-control">
+          <label><span><code>soliditas</code></span><span id="t1_sol_v">0.98</span></label>
+          <input id="t1_sol" type="range" min="0.30" max="1.00" step="0.01" value="0.98">
+        </div>
+        <div class="sim-control">
+          <label><span><code>jumlah_sudut</code></span><span id="t1_cor_v">8</span></label>
+          <input id="t1_cor" type="range" min="2" max="14" step="1" value="8">
+        </div>
+        <div class="sim-control">
+          <label><span><code>kebulatan</code></span><span id="t1_cir_v">0.89</span></label>
+          <input id="t1_cir" type="range" min="0.10" max="1.00" step="0.01" value="0.89">
+        </div>
+        <div class="sim-control">
+          <label><span><code>rasio_aspek</code></span><span id="t1_ar_v">1.02</span></label>
+          <input id="t1_ar" type="range" min="1.00" max="4.00" step="0.02" value="1.02">
+        </div>
+      </div>
+      <div class="sim-result">
+        <div style="font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Predicted Class</div>
+        <div class="sim-class" id="t1_pred">lingkaran</div>
+        <ul class="rule-check" id="t1_rules"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Edge Cases &amp; Limits of Tahap 1</h2>
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <p>On <code>test6_edge_cases.png</code>, tiny valid shapes (e.g., 66 px circle, 104 px star) still pass because <code>LUAS_MINIMUM = 50</code> and the ratios are scale-invariant. Sub-50 px specks are ignored as noise.</p>
+        <div class="callout warn">
+          <strong>Why Tahap 1 cannot handle real photos:</strong> A single threshold <code>T = 127</code> fails completely under shadows, desk reflections, textured backgrounds, or low-contrast colored objects. That motivates the full CIE Lab + morphology + color/shape pipeline in <a href="tahap2.html"><strong>Tahap 2</strong></a>.
+        </div>
+      </div>
+      <figure>
+        <img src="assets/t1_edge_hasil.png" alt="Tahap 1 edge cases">
+        <figcaption><code>test6_edge_cases.png</code> — Detects small circles &amp; stars while ignoring sub-50 px noise.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="index.html">&larr; Back to Overview</a> &nbsp;·&nbsp; <a href="tahap2.html">Next: Tahap 2 (Real-World) &rarr;</a>
+  </div>
+</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const sol = document.getElementById("t1_sol");
+  const cor = document.getElementById("t1_cor");
+  const cir = document.getElementById("t1_cir");
+  const ar = document.getElementById("t1_ar");
+  const presets = {
+    star: [0.54, 10, 0.31, 1.07],
+    tri:  [0.98, 3,  0.55, 1.16],
+    rect: [0.99, 4,  0.74, 1.60],
+    pent: [0.98, 5,  0.86, 1.05],
+    circ: [0.99, 8,  0.89, 1.02],
+    oval: [0.99, 8,  0.72, 2.20],
+  };
+
+  function evalRules() {
+    const s = +sol.value, c = +cor.value, k = +cir.value, r = +ar.value;
+    document.getElementById("t1_sol_v").textContent = s.toFixed(2);
+    document.getElementById("t1_cor_v").textContent = c;
+    document.getElementById("t1_cir_v").textContent = k.toFixed(2);
+    document.getElementById("t1_ar_v").textContent = r.toFixed(2);
+
+    const checks = [
+      { label: "1. soliditas < 0.80 → bintang", pass: s < 0.80, name: "bintang" },
+      { label: "2. jumlah_sudut == 3 → segitiga", pass: c === 3, name: "segitiga" },
+      { label: "3. jumlah_sudut == 4 → kotak", pass: c === 4, name: "kotak" },
+      { label: "4. jumlah_sudut == 5 → segilima", pass: c === 5, name: "segilima" },
+      { label: "5. kebulatan ≥ 0.80 & rasio_aspek ≤ 1.20 → lingkaran", pass: k >= 0.80 && r <= 1.20, name: "lingkaran" },
+    ];
+    let winner = "tidak_dikenali";
+    let won = false;
+    const ul = document.getElementById("t1_rules");
+    ul.innerHTML = "";
+    checks.forEach((chk) => {
+      const li = document.createElement("li");
+      li.textContent = (chk.pass ? "✓ " : "· ") + chk.label;
+      if (chk.pass && !won) {
+        won = true;
+        winner = chk.name;
+        li.className = "winner";
+      } else if (chk.pass) {
+        li.className = "pass";
+      }
+      ul.appendChild(li);
+    });
+    document.getElementById("t1_pred").textContent = winner;
+  }
+
+  [sol, cor, cir, ar].forEach((el) => el.addEventListener("input", evalRules));
+  document.querySelectorAll("[data-p1]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [a, b, c, d] = presets[btn.dataset.p1];
+      sol.value = a; cor.value = b; cir.value = c; ar.value = d;
+      evalRules();
+    });
+  });
+  evalRules();
+})();
+</script>
+</body>
+</html>

@@ -37,6 +37,10 @@ dataset/
     └── ground_truth.json
 ```
 
+Folder `testing` saat ini berisi 10 foto satu objek (`<kelas>_test_<n>.jpg`) dan 3 foto multi-objek (`multi_test_1.jpg` sampai `multi_test_3.jpg`). Setiap foto multi-objek berisi penggaris, kotak lead refill, dan pensil, dengan kunci `{"ruler": 1, "lead_refill": 1, "pencil": 1}`.
+
+Hasil `python uji.py` pada 13 foto: 15 dari 19 objek benar (78,9%). Foto satu objek 10/10 benar. Pada foto multi-objek, penggaris tidak terdeteksi di ketiganya (objek besar, miring, atau terpotong tepi foto) dan pensil gagal di `multi_test_1`.
+
 Isi `ground_truth.json` adalah jumlah objek tiap kelas di setiap foto uji:
 
 ```json

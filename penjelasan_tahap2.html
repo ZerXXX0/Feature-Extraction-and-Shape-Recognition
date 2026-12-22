@@ -204,9 +204,9 @@ footer{padding:28px 0 40px;font-size:14px;color:var(--mut)}
 Hasil Deteksi Objek: eraser=0; lead_refill=0; marker=0; pencil=0; ruler=1</div>
 <div class="flow"><b style="margin-right:6px">Urutan penjelasan:</b><a href="#syahdan"><span>1 · Syahdan — pra-proses &amp; output</span></a><i>→</i><a href="#ghozy"><span>2 · Ghozy — morfologi &amp; fitur</span></a><i>→</i><a href="#ameta"><span>3 · Ameta — kalibrasi, aturan, uji</span></a></div>
 <div class="kpi">
-<div><b>10/10</b><span>objek uji dikenali benar (100%)</span></div>
+<div><b>15/19</b><span>objek uji dikenali benar (78,9%)</span></div>
 <div><b>5</b><span>kelas alat tulis</span></div>
-<div><b>25</b><span>foto: 15 kalibrasi + 10 testing</span></div>
+<div><b>28</b><span>foto: 15 kalibrasi + 13 testing</span></div>
 <div><b>0</b><span>machine learning</span></div>
 </div>
 </div></section>
@@ -262,10 +262,11 @@ Hasil Deteksi Objek: eraser=0; lead_refill=0; marker=0; pencil=0; ruler=1</div>
 │   ├── pencil/        (3 foto)
 │   └── ruler/         (3 foto)
 └── testing/
-    ├── eraser_test_1.jpg ... ruler_test_2.jpg   (10 foto)
+    ├── eraser_test_1.jpg ... ruler_test_2.jpg   (10 foto, 1 objek)
+    ├── multi_test_1.jpg ... multi_test_3.jpg    (3 foto, 3 objek)
     └── ground_truth.json                          (kunci jawaban)</div>
 <p><code>ground_truth.json</code> berisi jumlah objek tiap kelas di setiap foto uji, misalnya <code>"ruler_test_1.jpg": {"ruler": 1}</code>.</p>
-<div class="box warn"><b>Catatan yang perlu dilengkapi</b><p>Saat ini setiap foto uji hanya berisi <b>1 objek</b>. Padahal C.2 meminta variasi <i>"kombinasi jumlah dan jenis objek yang berbeda-beda"</i>, dan A.1 menyebut <i>"satu atau lebih objek"</i>. Sebaiknya tambahkan beberapa foto uji berisi 2–4 objek campuran (tidak saling menempel), lalu catat jumlahnya di <code>ground_truth.json</code>.</p></div>
+<div class="box warn"><b>Foto uji multi-objek</b><p>C.2 meminta variasi <i>"kombinasi jumlah dan jenis objek yang berbeda-beda"</i>, dan A.1 menyebut <i>"satu atau lebih objek"</i>. Karena itu ditambahkan 3 foto <code>multi_test_1.jpg</code> sampai <code>multi_test_3.jpg</code>. Masing-masing berisi penggaris, kotak lead refill, dan pensil (tidak saling menempel), dengan kunci <code>{"ruler": 1, "lead_refill": 1, "pencil": 1}</code>.</p></div>
 </div></section>
 
 <section id="file" class="z"><div class="wrap">
@@ -595,12 +596,12 @@ kecerahan  rata-rata = 228,2 (besar → terang)</div>
 <li>Feature profiling: cara tabel kalibrasi dibuat dari 3 foto per kelas</li>
 <li>Cara membaca tabel dan memilih fitur pembeda</li>
 <li>Lima aturan if-else dan urutannya</li>
-<li>Pengujian 10 foto, rekap per kelas, dan analisis kegagalan</li>
+<li>Pengujian 13 foto, rekap per kelas, dan analisis kegagalan</li>
 </ul>
 <h4>Siapkan jawaban untuk</h4>
 <details><summary>Kenapa foto kalibrasi dan foto uji dipisah?</summary><p>Aturan dibuat dari foto kalibrasi. Kalau diuji dengan foto yang sama, hasilnya pasti bagus. Foto uji yang terpisah menunjukkan apakah aturan juga berlaku untuk foto baru.</p></details>
 <details><summary>Rasio aspek pensil dan penggaris kan bisa tumpang tindih?</summary><p>Ya, karena itu aturan juga memakai warna: penggaris pucat dan terang (saturasi ≤ 35, kecerahan ≥ 170), pensil hijau pekat dan gelap.</p></details>
-<details><summary>Kenapa hasilnya 100%? Apakah terlalu sempurna?</summary><p>Karena setiap foto uji hanya berisi 1 objek dan alat tulisnya sama dengan yang difoto untuk kalibrasi. Alat tulis lain dengan warna berbeda kemungkinan tidak dikenali. Ini perlu disebut di analisis.</p></details>
+<details><summary>Kenapa foto satu objek 100% tetapi foto multi-objek tidak?</summary><p>Foto satu objek memakai alat tulis yang sama dengan kalibrasi, sehingga aturan klasifikasi cocok. Pada foto multi-objek penggaris tidak terdeteksi di ketiganya (objek besar, miring, atau terpotong tepi foto), dan pensil gagal di <code>multi_test_1</code>. Aturan belum disetel ulang untuk kasus ini, jadi kegagalan dicatat apa adanya.</p></details>
 </div>
 <div class="mem"><h4>Isi bagian ini</h4><ul><li><a href="#l4">Kalibrasi (feature profiling)</a></li><li><a href="#l5">Langkah 4 · Aturan klasifikasi</a></li><li><a href="#uji">Pengujian &amp; analisis kegagalan</a></li></ul></div></div>
 </div></section>
@@ -663,10 +664,10 @@ kecerahan  rata-rata = 228,2 (besar → terang)</div>
 </div></section>
 
 <section id="uji"><div class="wrap">
-<h2>Pengujian: 10 dari 10 objek benar (100%)</h2>
+<h2>Pengujian: 15 dari 19 objek benar (78,9%)</h2>
 <div class="loc">Lokasi kode: <code>uji.py</code> · jalankan <code>python uji.py</code></div>
 <p>Setiap foto uji diproses, jumlah objek per kelas dihitung, lalu dibandingkan dengan <code>ground_truth.json</code>. Untuk setiap kelas, jumlah benar = yang lebih kecil antara "seharusnya" dan "terdeteksi". Kelas yang terdeteksi padahal tidak ada di kunci dicatat sebagai kesalahan.</p>
-<div style="margin:12px 0 18px"><div class='bar'><span class='bl'>eraser_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>eraser_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>lead_refill_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>lead_refill_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>marker_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>marker_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>pencil_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>pencil_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>ruler_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>ruler_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div></div>
+<div style="margin:12px 0 18px"><div class='bar'><span class='bl'>eraser_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>eraser_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>lead_refill_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>lead_refill_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>marker_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>marker_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>pencil_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>pencil_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>ruler_test_1.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>ruler_test_2.jpg</span><span class='bt'><span style='width:100.0%' class='ok'></span></span><span class='bv'>1/1</span></div><div class='bar'><span class='bl'>multi_test_1.jpg</span><span class='bt'><span style='width:33.3%' class='no'></span></span><span class='bv'>1/3</span></div><div class='bar'><span class='bl'>multi_test_2.jpg</span><span class='bt'><span style='width:66.7%' class='no'></span></span><span class='bv'>2/3</span></div><div class='bar'><span class='bl'>multi_test_3.jpg</span><span class='bt'><span style='width:66.7%' class='no'></span></span><span class='bv'>2/3</span></div></div>
 <div class="box"><b>Contoh cara menghitung "benar"</b>
 <p>Misalnya sebuah foto campuran berisi 2 pensil dan 1 spidol, tetapi program menemukan 1 pensil, 1 spidol, dan 1 penggaris:</p>
 <div class="calc">kelas    seharusnya  terdeteksi  benar = min(...)
